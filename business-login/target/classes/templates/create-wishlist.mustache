@@ -1,0 +1,130 @@
+<html>
+<head>
+    <title>Wishlist Form</title>
+    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
+</head>
+
+<body>
+<form id="create-wishlist-item">
+    <section class="home">
+        <div class="hero">
+            <div class="up">
+                <h1>Add to Wishlist</h1>
+                <input type="hidden" name="appUserId">
+                <input type="text" class="wishlist-input" name="title" id="title" placeholder="Title" required>
+                <textarea class="wishlist-input" name="description" id="description" placeholder="Description" required></textarea>
+                <input type="url" class="wishlist-input" name="url" id="link" placeholder="Link (URL)" required>
+            </div>
+            <div class="down">
+                <button type="submit" style="text-decoration: none; color: black;" class="wishlist-button">
+                    Add to Wishlist
+                </button>
+            </div>
+        </div>
+    </section>
+</form>
+
+<script>
+    const token = sessionStorage.getItem('access_token');
+
+    if (!token) {
+        console.error('Token not found');
+        alert('You need to log in first.');
+        window.location.href = '/login';
+    }
+
+    document.getElementById('create-wishlist-item').addEventListener('submit', async (event) => {
+        event.preventDefault(); // Prevent default form submission
+
+        // Get form data
+        const formData = new FormData(event.target);
+        const data = Object.fromEntries(formData.entries()); // Convert to an object
+
+        try {
+            const response = await fetch('/wishlist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+                console.log('Wishlist item added successfully');
+                alert('Wishlist item added successfully');
+                window.location.href = '/home';
+            } else {
+                console.error('Error:', await response.text());
+                alert('Failed to add wishlist item. Please try again.');
+            }
+        } catch (error) {
+            console.error('Network error:', error);
+            alert('A network error occurred. Please try again later.');
+        }
+    });
+</script>
+
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'Montserrat';
+    }
+    .home {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        background-image: url('https://i.imgur.com/PMFkrwH.png');
+        background-position: 50%;
+        background-size: contain;
+    }
+    .wishlist-input {
+        width: 100%;
+        height: 40px;
+        border-radius: 5px;
+        font-size: 16px;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid white;
+    }
+    textarea.wishlist-input {
+        height: 80px;
+        resize: none;
+    }
+    .hero {
+        margin: auto;
+        text-align: center;
+        width: 400px;
+        padding: 20px;
+        border-radius: 10px;
+        background-color: rgba(117, 223, 126, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+    .hero h1 {
+        margin: 0;
+        font-size: 40px;
+    }
+    .down {
+        display: flex;
+        justify-content: space-evenly;
+    }
+    .wishlist-button {
+        background-color: white;
+        border: none;
+        padding: 20px 40px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+    }
+    .wishlist-button:hover {
+        background-color: #dc9494;
+    }
+</style>
+</body>
+</html>

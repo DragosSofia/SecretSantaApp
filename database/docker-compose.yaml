@@ -1,0 +1,16 @@
+version: '3'
+services:
+  postgres:
+    image: bitnami/postgresql
+    ports:
+      - "5431:5432"
+    environment:
+      - POSTGRES_DB=santaletter
+      - POSTGRES_USER=santaletter
+      - POSTGRES_PASSWORD=santaletter
+    networks:
+      - shared_network
+
+networks:
+  shared_network:
+    external: true

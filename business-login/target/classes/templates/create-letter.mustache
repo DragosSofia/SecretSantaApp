@@ -1,0 +1,150 @@
+<html>
+<head>
+    <title>Santa Letters</title>
+    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
+</head>
+
+<form id="create-letter">
+    <section class="home">
+        <div class="hero">
+            <div class="up">
+                <h1>Write your letter!</h1>
+                <input type="hidden" name="appUserId">
+                <textarea class="letter" name="text" id="letter" placeholder="Dear Santa, ..."></textarea>
+            </div>
+            <div class="down">
+                <button type="submit" style="text-decoration: none; color: black;" class="letters-button">
+                    Send
+                </button>
+            </div>
+        </div>
+    </section>
+</form>
+
+<script>
+    const token = sessionStorage.getItem('access_token');
+    (async function () {
+        if (!token) {
+            console.error('Token not found');
+            return;
+        }
+
+        try {
+            const response = await fetch('/me', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                },
+            });
+
+            if (!response.ok) {
+                console.error('Failed to fetch user data', response.status);
+                return;
+            }
+
+            const user = await response.json();
+            document.getElementById('user-name').innerText = user.username;
+        } catch (error) {
+            console.error('Error fetching user data:', error);
+        }
+    })();
+
+    document.getElementById('create-letter').addEventListener('submit', async (event) => {
+        event.preventDefault(); // Prevent default form submission
+
+        // Get form data
+        const formData = new FormData(event.target);
+        const data = Object.fromEntries(formData.entries()); // Convert to an object
+
+
+            try {
+                const response = await fetch('/letters/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                if (response.ok) {
+                    console.log('Letter sent successfully');
+                    alert('Letter sent successfully');
+                    window.location.href = '/home';
+                } else {
+                    console.error('Error:', await response.text());
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+            }
+
+
+
+    });
+</script>
+
+<style>
+    html, body{
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'Montserrat'
+    }
+    .home{
+        height: 100%;
+        width: 100%;
+        display: flex;
+        background-image: url('https://i.imgur.com/PMFkrwH.png');
+        background-position: 50%;
+        background-size: contain;
+    }
+    .letter{
+        width: 100%;
+        height: 160px;
+        border-radius: 5px;
+        font-size: 16px;
+        resize: none;
+        padding: 10px;
+        margin: 10px 0px;
+        border: 1px solid white;
+    }
+    .hero{
+        margin: auto;
+        text-align: center;
+        width: 400px;
+        height: 300px;
+        border-radius: 10px;
+        padding: 20px;
+        background-color: rgba(117, 223, 126, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+    .hero h1{
+        margin: 0px;
+        font-size: 40px;
+    }
+    .hero p{
+        margin-top: 5px;
+        padding-bottom: 20px;
+        font-size: 20px;
+    }
+    .down{
+        display: flex;
+        justify-content: space-evenly;
+    }
+    .letters-button{
+        background-color: white;
+        border: none;
+        padding: 20px 40px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+    }
+    .letters-button:hover{
+        background-color: #dc9494;
+    }
+</style>
+</html>

@@ -1,0 +1,139 @@
+<html>
+<head>
+    <title>Santa Wishlist</title>
+    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
+</head>
+
+<section class="home">
+    <div class="hero">
+        <div class="up">
+            <h1>View user's wishlist</h1>
+        </div>
+        <div class="down">
+            <table id="wishlist-table">
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>URL</th>
+                    <th>Actions</th>
+                </tr>
+                <tr>
+                    <td colspan="4">Loading wishlist items...</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script>
+    const token = sessionStorage.getItem('access_token');
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+
+    (async function () {
+        if (!token) {
+            console.error('Token not found');
+            return;
+        }
+
+        try {
+
+            // Fetch wishlist
+            const wishlistResponse = await fetch(`/wishlist/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                },
+            });
+
+            if (!wishlistResponse.ok) {
+                console.error('Failed to fetch wishlist', wishlistResponse.status);
+                return;
+            }
+
+            const wishlist = await wishlistResponse.json();
+
+            // Populate the wishlist table
+            const table = document.getElementById('wishlist-table');
+            table.innerHTML = `
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>URL</th>
+                </tr>
+                ${wishlist.map(item => `
+                    <tr>
+                        <td>${item.title}</td>
+                        <td>${item.description}</td>
+                        <td><a href="${item.url}" target="_blank">${item.url}</a></td>
+                    </tr>
+                `).join('')}
+            `;
+        } catch (error) {
+            console.error('Error fetching wishlist:', error);
+        }
+    })();
+
+
+</script>
+
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'Montserrat';
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table th, table td {
+        border: 1px solid black;
+        padding: 10px;
+    }
+    table td {
+        text-align: center;
+    }
+    .home {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        background-image: url('https://i.imgur.com/PMFkrwH.png');
+        background-position: 50%;
+        background-size: contain;
+    }
+    .hero {
+        margin: auto;
+        text-align: center;
+        width: 800px;
+        height: fit-content;
+        border-radius: 10px;
+        padding: 20px;
+        background-color: rgba(117, 223, 126, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+    .hero h1 {
+        margin: 0;
+        font-size: 40px;
+    }
+    .up {
+        margin: 20px 0;
+    }
+    .delete {
+        background-color: white;
+        border: none;
+        padding: 6px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+    }
+    .delete:hover {
+        background-color: #dc9494;
+    }
+</style>
+</html>

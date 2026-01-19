@@ -1,0 +1,79 @@
+<html>
+<head>
+    <title>Santa Letters</title>
+    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
+</head>
+
+<section class="home">
+    <div class="hero">
+        <div class="up">
+            <h1>Letters to Santa</h1>
+            <p>Write a magical letter to Santa Claus</p>
+        </div>
+        <div class="down">
+            <a href="/login" style="text-decoration: none; color: black;" class="letters-button login">
+                Login
+            </a>
+            <a href="/register" style="text-decoration: none; color: black;" class="letters-button register">
+                Register
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<style>
+    html, body{
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'Montserrat'
+    }
+    .home{
+        height: 100%;
+        width: 100%;
+        display: flex;
+        background-image: url('https://i.imgur.com/PMFkrwH.png');
+        background-position: 50%;
+        background-size: contain;
+    }
+    .hero{
+        margin: auto;
+        text-align: center;
+        width: 400px;
+        height: 300px;
+        border-radius: 10px;
+        padding: 20px;
+        background-color: rgba(117, 223, 126, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+    .hero h1{
+        margin: 0px;
+        font-size: 40px;
+    }
+    .hero p{
+        margin-top: 5px;
+        padding-bottom: 20px;
+        font-size: 20px;
+    }
+    .down{
+        display: flex;
+        justify-content: space-evenly;
+    }
+    .letters-button{
+        background-color: white;
+        border: none;
+        padding: 20px 40px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+    }
+    .letters-button:hover{
+        background-color: #dc9494;
+    }
+</style>
+</html>

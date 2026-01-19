@@ -1,0 +1,33 @@
+
+version: '3'
+
+services:
+  web:
+    build: ./auth_logic
+    command: sh -c "uvicorn main:app --reload --port=8000 --host=0.0.0.0"
+    ports:
+      - 8000:8000
+    volumes:
+      - ./auth_logic:/app
+    environment:
+      DATABASE_URL: postgresql://santaletter:santaletter@postgres:5432/santaletter
+    networks:
+      - internal
+      - dbbridge
+  postgres:
+    image: bitnami/postgresql
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=santaletter
+      - POSTGRES_USER=santaletter
+      - POSTGRES_PASSWORD=santaletter
+    networks:
+      - dbbridge
+
+networks:
+  internal:
+    driver: bridge
+  dbbridge:
+    driver: bridge
+

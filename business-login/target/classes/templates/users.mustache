@@ -1,0 +1,185 @@
+<html>
+<head>
+    <title>Santa Letters</title>
+    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
+</head>
+
+<section class="home">
+    <div class="hero">
+        <div class="up">
+            <h1>View Users</h1>
+        </div>
+        <div class="down">
+            <table id="users">
+                <tr>
+                    <th>User</th>
+                    <th>Actions</th>
+                </tr>
+                <tr>
+                    <td>Adam Smith</td>
+                    <td>
+                        <a href="/letters-user" style="text-decoration: none; color: black; white-space: nowrap;" class="delete">
+                            View Letters
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        John Doe
+                    </td>
+                    <td>
+                        <a href="/letters-user" style="text-decoration: none; color: black; white-space: nowrap;" class="delete">
+                            View Letters
+                        </a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script>
+    (async function () {
+        const token = sessionStorage.getItem('access_token');
+        if (!token) {
+            console.error('Token not found');
+            return;
+        }
+
+        try {
+            const response = await fetch('/me', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                },
+            });
+
+            if (!response.ok) {
+                console.error('Failed to fetch user data', response.status);
+                return;
+            }
+
+
+            //fetch data from /users/all
+            const response2 = await fetch('/users/all', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                }});
+
+            if(response2.ok){
+                //populate the table with the data
+                const data = await response2.json();
+                const table = document.getElementById('users');
+                console.log(data);
+                table.innerHTML = `
+                <tr>
+                    <th>User</th>
+                    <th>Actions</th>
+                </tr>
+                ${data.map(user => `
+                    <tr>
+                        <td>${user.username}</td>
+                        <td>
+                            <button name="button-letter" id=${user.id} style="text-decoration: none; color: black; white-space: nowrap;" class="delete">
+                                View Letters
+                            </button>
+                            <button name="button-wishlist" id=${user.id} style="text-decoration: none; color: black; white-space: nowrap;" class="delete">
+                                View Wishlist
+                            </button>
+                        </td>
+                    </tr>
+                `).join('')}
+                `;
+
+            }
+
+        } catch (error) {
+            console.error('Error fetching user data:', error);
+        }
+    })();
+
+    document.addEventListener('click', async (event) => {
+        if (event.target.name === 'button-letter') {
+            const userId = event.target.id;
+            window.location.href = `/letters-user?id=${userId}`;
+        }
+    });
+    document.addEventListener('click', async (event) => {
+        if (event.target.name === 'button-wishlist') {
+            const userId = event.target.id;
+            window.location.href = `/wishlist-admin?id=${userId}`;
+        }
+    });
+
+
+</script>
+
+<style>
+    html, body{
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'Montserrat'
+    }
+    table{
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table th, table td{
+        border: 1px solid black;
+        padding: 10px;
+    }
+    table td{
+        vertical-align:middle;
+        margin: 5px;
+        text-align: center;
+
+    }
+    .home{
+        height: 100%;
+        width: 100%;
+        display: flex;
+        background-image: url('https://i.imgur.com/PMFkrwH.png');
+        background-position: 50%;
+        background-size: contain;
+    }
+    .hero{
+        margin: auto;
+        text-align: center;
+        width: 600px;
+        height: fit-content;
+        border-radius: 10px;
+        padding: 20px;
+        background-color: rgba(117, 223, 126, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+    .hero h1{
+        margin: 0px;
+        font-size: 40px;
+    }
+    .hero p{
+        margin-top: 5px;
+        padding-bottom: 20px;
+        font-size: 20px;
+    }
+    .up{
+        margin: 20px 0;
+    }
+    .delete{
+        background-color: white;
+        border: none;
+        padding: 6px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border: 1px solid white;
+    }
+    .delete:hover{
+        background-color: #dc9494;
+    }
+</style>
+</html>
